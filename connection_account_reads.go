@@ -53,7 +53,7 @@ func boundedAccountReadValue(value string, limit int) bool {
 // operation contract. It contains no credentials. Consumers must reauthorize
 // with a fresh host-derived Subject before exposing a saved result.
 type ConnectionAccountReadSource struct {
-	WorkspaceID      string `json:"workspace_id"`
+	TenantID         string `json:"tenant_id"`
 	ConnectionKey    string `json:"connection_key"`
 	ConnectorKey     string `json:"connector_key"`
 	ProviderKey      string `json:"provider_key"`

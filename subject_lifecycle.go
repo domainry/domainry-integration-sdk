@@ -22,7 +22,7 @@ type SubjectRecordReference struct {
 	RecordID  string `json:"record_id"`
 }
 type SubjectErasureRequest struct {
-	WorkspaceID           string                   `json:"workspace_id"`
+	TenantID              string                   `json:"tenant_id"`
 	SubjectID             string                   `json:"subject_id"`
 	RequestID             string                   `json:"request_id,omitempty"`
 	Resources             []SubjectRecordReference `json:"resources,omitempty"`
@@ -32,7 +32,7 @@ type SubjectErasureRequest struct {
 }
 
 func (r SubjectErasureRequest) Validate(erasure bool) error {
-	if !boundedAccountWriteValue(r.WorkspaceID, 191) || !boundedAccountWriteValue(r.SubjectID, 255) || erasure && !boundedAccountWriteValue(r.RequestID, 255) {
+	if !boundedAccountWriteValue(r.TenantID, 191) || !boundedAccountWriteValue(r.SubjectID, 255) || erasure && !boundedAccountWriteValue(r.RequestID, 255) {
 		return fmt.Errorf("Integration subject scope is invalid")
 	}
 	if len(r.Resources) > 10001 || len(r.PublicationMessageIDs) > 10000 || len(r.EventIDs) > 10000 {

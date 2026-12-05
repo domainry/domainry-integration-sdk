@@ -6,25 +6,25 @@ import (
 )
 
 func TestConnectionAccountContractSeparatesOwnershipFromCreatorEvidence(t *testing.T) {
-	if (ConnectionAccountSubject{}).Validate() == nil || (ConnectionAccountSubject{WorkspaceID: "workspace", UserID: "user"}).Validate() != nil {
+	if (ConnectionAccountSubject{}).Validate() == nil || (ConnectionAccountSubject{TenantID: "tenant", UserID: "user"}).Validate() != nil {
 		t.Fatal("connection account subject validation is incomplete")
 	}
-	if !ConnectionAccountScopePersonal.Valid() || !ConnectionAccountScopeWorkspace.Valid() || ConnectionAccountScope("organization").Valid() {
+	if !ConnectionAccountScopePersonal.Valid() || !ConnectionAccountScopeTenant.Valid() || ConnectionAccountScope("organization").Valid() {
 		t.Fatal("connection account scopes are not closed")
 	}
 	for name, registration := range map[string]ConnectionAccountRegistration{
 		"unknown":                {Scope: "organization"},
 		"personal without owner": {Scope: ConnectionAccountScopePersonal},
-		"workspace with owner":   {Scope: ConnectionAccountScopeWorkspace, OwnerUserID: "user"},
+		"tenant with owner":      {Scope: ConnectionAccountScopeTenant, OwnerUserID: "user"},
 	} {
 		if registration.Validate() == nil {
 			t.Fatalf("%s registration passed", name)
 		}
 	}
-	if (ConnectionAccountRegistration{Scope: ConnectionAccountScopePersonal, OwnerUserID: "user"}).Validate() != nil || (ConnectionAccountRegistration{Scope: ConnectionAccountScopeWorkspace}).Validate() != nil {
+	if (ConnectionAccountRegistration{Scope: ConnectionAccountScopePersonal, OwnerUserID: "user"}).Validate() != nil || (ConnectionAccountRegistration{Scope: ConnectionAccountScopeTenant}).Validate() != nil {
 		t.Fatal("valid registrations were rejected")
 	}
-	value := ConnectionAccount{Key: "google-personal", WorkspaceID: "workspace", ConnectorKey: "google_workspace", ProviderKey: "google", Name: "Work mail", Scope: ConnectionAccountScopePersonal, OwnerUserID: "user", Status: "active"}
+	value := ConnectionAccount{Key: "google-personal", TenantID: "tenant", ConnectorKey: "google_workspace", ProviderKey: "google", Name: "Work mail", Scope: ConnectionAccountScopePersonal, OwnerUserID: "user", Status: "active"}
 	raw, err := json.Marshal(value)
 	if err != nil {
 		t.Fatal(err)

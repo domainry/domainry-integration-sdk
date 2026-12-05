@@ -14,7 +14,7 @@ func (c *remoteClient) subjectCall(ctx context.Context, operation string, r sdk.
 	if err := r.Validate(operation == "prepare" || operation == "erase"); err != nil {
 		return nil, err
 	}
-	if requestcontext.WorkspaceID(ctx) != r.WorkspaceID {
+	if requestcontext.TenantID(ctx) != r.TenantID {
 		return nil, fmt.Errorf("Integration remote subject scope mismatch")
 	}
 	var result json.RawMessage

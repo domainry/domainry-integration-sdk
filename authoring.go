@@ -495,21 +495,21 @@ func integrationConnectionOutputSchema() *AuthoringSchema {
 func integrationConnectionOutputItemSchema() AuthoringSchema {
 	closed, open := false, true
 	return AuthoringSchema{Type: "object", AdditionalProperties: &closed, Required: []string{"key", "connector_key", "provider_key", "status"}, Properties: map[string]AuthoringSchema{
-		"key": {Type: "string"}, "workspace_id": {Type: "string"}, "connector_key": {Type: "string"}, "provider_key": {Type: "string"}, "name": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationConnectionStatuses)}, "config": {Type: "object", AdditionalProperties: &open}, "secret_refs": {Type: "object", AdditionalProperties: &open}, "created_by": {Type: "string"}, "created_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"},
+		"key": {Type: "string"}, "tenant_id": {Type: "string"}, "connector_key": {Type: "string"}, "provider_key": {Type: "string"}, "name": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationConnectionStatuses)}, "config": {Type: "object", AdditionalProperties: &open}, "secret_refs": {Type: "object", AdditionalProperties: &open}, "created_by": {Type: "string"}, "created_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"},
 	}}
 }
 
 func integrationInvocationSchema() AuthoringSchema {
 	closed, open := false, true
 	return AuthoringSchema{Type: "object", AdditionalProperties: &closed, Required: []string{"invocation_id", "connector_key", "operation", "status"}, Properties: map[string]AuthoringSchema{
-		"invocation_id": {Type: "string"}, "workspace_id": {Type: "string"}, "connector_key": {Type: "string"}, "provider_key": {Type: "string"}, "connection_key": {Type: "string"}, "operation": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationInvocationStatuses)}, "duration_ms": {Type: "integer"}, "request_ref": {Type: "string"}, "response_ref": {Type: "string"}, "error": {Type: "string"}, "event_id": {Type: "string"}, "object_key": {Type: "string"}, "record_id": {Type: "string"}, "workflow_execution_id": {Type: "string"}, "metadata": {Type: "object", AdditionalProperties: &open}, "created_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"},
+		"invocation_id": {Type: "string"}, "tenant_id": {Type: "string"}, "connector_key": {Type: "string"}, "provider_key": {Type: "string"}, "connection_key": {Type: "string"}, "operation": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationInvocationStatuses)}, "duration_ms": {Type: "integer"}, "request_ref": {Type: "string"}, "response_ref": {Type: "string"}, "error": {Type: "string"}, "event_id": {Type: "string"}, "object_key": {Type: "string"}, "record_id": {Type: "string"}, "workflow_execution_id": {Type: "string"}, "metadata": {Type: "object", AdditionalProperties: &open}, "created_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"},
 	}}
 }
 
 func integrationEventSchema() AuthoringSchema {
 	closed, open := false, true
 	return AuthoringSchema{Type: "object", AdditionalProperties: &closed, Required: []string{"event_id", "provider", "event_type", "external_id", "status", "attempt_count"}, Properties: map[string]AuthoringSchema{
-		"event_id": {Type: "string"}, "workspace_id": {Type: "string"}, "connector_key": {Type: "string"}, "connection_key": {Type: "string"}, "provider": {Type: "string"}, "event_type": {Type: "string"}, "external_id": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationEventStatuses)}, "payload": {Type: "object", AdditionalProperties: &open}, "error": {Type: "string"}, "attempt_count": {Type: "integer"}, "next_retry_at": {Type: "string", Format: "date-time"}, "last_attempt_at": {Type: "string", Format: "date-time"}, "received_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"}, "execution": {Type: "object", AdditionalProperties: &open},
+		"event_id": {Type: "string"}, "tenant_id": {Type: "string"}, "connector_key": {Type: "string"}, "connection_key": {Type: "string"}, "provider": {Type: "string"}, "event_type": {Type: "string"}, "external_id": {Type: "string"}, "status": {Type: "string", Enum: stringEnums(integrationEventStatuses)}, "payload": {Type: "object", AdditionalProperties: &open}, "error": {Type: "string"}, "attempt_count": {Type: "integer"}, "next_retry_at": {Type: "string", Format: "date-time"}, "last_attempt_at": {Type: "string", Format: "date-time"}, "received_at": {Type: "string", Format: "date-time"}, "updated_at": {Type: "string", Format: "date-time"}, "execution": {Type: "object", AdditionalProperties: &open},
 	}}
 }
 

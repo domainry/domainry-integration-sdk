@@ -9,7 +9,7 @@ import (
 )
 
 func TestAccountWriteOptionalHostContractAndBounds(t *testing.T) {
-	valid := sdk.ConnectionAccountWriteRequest{RequestID: "execution", ExpectedSource: sdk.ConnectionAccountWriteSource{WorkspaceID: "workspace", ConnectionKey: "account", ConnectorKey: "connector", ProviderKey: "provider", AccountUpdatedAt: "revision", Operation: "mail_send", ContractSHA256: strings.Repeat("a", 64)}, Payload: json.RawMessage(`{}`)}
+	valid := sdk.ConnectionAccountWriteRequest{RequestID: "execution", ExpectedSource: sdk.ConnectionAccountWriteSource{TenantID: "tenant", ConnectionKey: "account", ConnectorKey: "connector", ProviderKey: "provider", AccountUpdatedAt: "revision", Operation: "mail_send", ContractSHA256: strings.Repeat("a", 64)}, Payload: json.RawMessage(`{}`)}
 	if err := valid.Validate(); err != nil {
 		t.Fatal(err)
 	}

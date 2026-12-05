@@ -8,24 +8,24 @@ import (
 )
 
 // ConnectionAccountScope describes who may use one Integration-owned external
-// account. Personal accounts belong to exactly one user. Workspace accounts are
-// shared with authorized users in the same workspace.
+// account. Personal accounts belong to exactly one user. Tenant accounts are
+// shared with authorized users in the same tenant.
 type ConnectionAccountScope string
 
 const (
-	ConnectionAccountScopePersonal  ConnectionAccountScope = "personal"
-	ConnectionAccountScopeWorkspace ConnectionAccountScope = "workspace"
+	ConnectionAccountScopePersonal ConnectionAccountScope = "personal"
+	ConnectionAccountScopeTenant   ConnectionAccountScope = "tenant"
 )
 
 func (s ConnectionAccountScope) Valid() bool {
-	return s == ConnectionAccountScopePersonal || s == ConnectionAccountScopeWorkspace
+	return s == ConnectionAccountScopePersonal || s == ConnectionAccountScopeTenant
 }
 
 // ConnectionAccountSubject is supplied by a trusted product adapter after it
 // authenticates the current user. It is never accepted from model output.
 type ConnectionAccountSubject struct {
-	WorkspaceID string `json:"workspace_id"`
-	UserID      string `json:"user_id"`
+	TenantID string `json:"tenant_id"`
+	UserID   string `json:"user_id"`
 	// Access is compiled for the current action by the trusted product host.
 	// Its zero value denies access. Browser and model input must never set it.
 	Access ConnectionAccountAccess `json:"access"`
@@ -35,12 +35,12 @@ type ConnectionAccountSubject struct {
 // a grant stored on the connection. Hosts recompute it for every action; SaaS
 // carries it only over the authenticated service-to-service boundary.
 type ConnectionAccountAccess struct {
-	Personal  bool `json:"personal"`
-	Workspace bool `json:"workspace"`
+	Personal bool `json:"personal"`
+	Tenant   bool `json:"tenant"`
 }
 
 func (s ConnectionAccountSubject) Validate() error {
-	if strings.TrimSpace(s.WorkspaceID) == "" || strings.TrimSpace(s.UserID) == "" {
+	if strings.TrimSpace(s.TenantID) == "" || strings.TrimSpace(s.UserID) == "" {
 		return fmt.Errorf("Integration connection account subject is incomplete")
 	}
 	return nil
@@ -51,7 +51,7 @@ func (s ConnectionAccountSubject) Validate() error {
 // fingerprints and creator evidence.
 type ConnectionAccount struct {
 	Key          string                            `json:"key"`
-	WorkspaceID  string                            `json:"workspace_id,omitempty"`
+	TenantID     string                            `json:"tenant_id,omitempty"`
 	ConnectorKey string                            `json:"connector_key"`
 	ProviderKey  string                            `json:"provider_key"`
 	Name         string                            `json:"name,omitempty"`
@@ -157,15 +157,15 @@ func (r ConnectionAccountRegistration) Validate() error {
 	if r.Scope == ConnectionAccountScopePersonal && owner == "" {
 		return fmt.Errorf("Integration personal connection owner is required")
 	}
-	if r.Scope == ConnectionAccountScopeWorkspace && owner != "" {
-		return fmt.Errorf("Integration workspace connection must not have a personal owner")
+	if r.Scope == ConnectionAccountScopeTenant && owner != "" {
+		return fmt.Errorf("Integration tenant connection must not have a personal owner")
 	}
 	return nil
 }
 
 // ConnectionAccounts is the current-user boundary. Administrative connection
 // configuration remains on Management. Implementations must include only
-// authorized workspace accounts and personal accounts owned by Subject.UserID.
+// authorized tenant accounts and personal accounts owned by Subject.UserID.
 // Test requests may only select the fixed connection test, never a business
 // operation. Provider response bodies are not part of this safe account API.
 type ConnectionAccounts interface {

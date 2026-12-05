@@ -15,7 +15,7 @@ func contentRequest(t *testing.T) ProviderCallRequest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return ProviderCallRequest{RequestID: "publish-a", WorkspaceID: "workspace-a", ConnectionKey: "kb-a", ConnectorKey: "knowledge_base", Operation: "put_document", ActorID: "author-a", RoleKey: "publisher", Source: InvocationSource{ExecutionID: "publish-a", ObjectKey: "knowledge_article", RecordID: "article-a"}, PersistenceMode: ProviderCallPersistenceSensitive, MaskedDestination: "team-kb", Payload: json.RawMessage(`{"doc_id":"article-a"}`), Content: content, ExpectedConnection: &ProviderCallTarget{ConnectionUpdatedAt: "revision-a", ConnectionSHA256: strings.Repeat("b", 64), ProviderKey: "http_api", ContractSHA256: strings.Repeat("a", 64)}}
+	return ProviderCallRequest{RequestID: "publish-a", TenantID: "tenant-a", ConnectionKey: "kb-a", ConnectorKey: "knowledge_base", Operation: "put_document", ActorID: "author-a", RoleKey: "publisher", Source: InvocationSource{ExecutionID: "publish-a", ObjectKey: "knowledge_article", RecordID: "article-a"}, PersistenceMode: ProviderCallPersistenceSensitive, MaskedDestination: "team-kb", Payload: json.RawMessage(`{"doc_id":"article-a"}`), Content: content, ExpectedConnection: &ProviderCallTarget{ConnectionUpdatedAt: "revision-a", ConnectionSHA256: strings.Repeat("b", 64), ProviderKey: "http_api", ContractSHA256: strings.Repeat("a", 64)}}
 }
 
 func TestContentCallRequiresExactBoundedBytesAndHostIdentity(t *testing.T) {
@@ -73,7 +73,7 @@ func TestContentConstructorCopiesAndAcceptsItsExactMaximum(t *testing.T) {
 
 func TestCurrentTargetBindsScopeEvenWhenOwnerTimestampIsUnchanged(t *testing.T) {
 	operation := connector.OperationDescriptor{ConnectorKey: "knowledge_base", ProviderKey: "http_api", Key: "put_document", Mode: connector.ModeCall, ContractSHA256: strings.Repeat("c", 64), Reliability: connector.ReliabilityContract{Effect: connector.EffectWrite, Idempotency: connector.IdempotencyContract{Strategy: connector.IdempotencyNone}, Reconciliation: connector.ReconciliationNone, Compensation: connector.CompensationContract{Mode: connector.CompensationNone}}}
-	c := Connection{Key: "team-kb", WorkspaceID: "workspace-a", ConnectorKey: "knowledge_base", ProviderKey: "http_api", Status: "active", UpdatedAt: "current-owner-token", Config: map[string]any{"kb_id": "kb-a"}, SecretRefs: map[string]string{"api_key": "secret:model-key"}}
+	c := Connection{Key: "team-kb", TenantID: "tenant-a", ConnectorKey: "knowledge_base", ProviderKey: "http_api", Status: "active", UpdatedAt: "current-owner-token", Config: map[string]any{"kb_id": "kb-a"}, SecretRefs: map[string]string{"api_key": "secret:model-key"}}
 	before, err := NewProviderCallTarget(c, operation)
 	if err != nil {
 		t.Fatal(err)

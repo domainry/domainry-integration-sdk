@@ -10,16 +10,16 @@ import (
 
 func (b *binding) OAuthApplications() integrationsdk.OAuthApplications     { return b.client }
 func (b *binding) OAuthAuthorizations() integrationsdk.OAuthAuthorizations { return b.client }
-func (c *remoteClient) ListOAuthApplications(ctx context.Context, workspace string) ([]integrationsdk.OAuthApplication, error) {
+func (c *remoteClient) ListOAuthApplications(ctx context.Context, tenant string) ([]integrationsdk.OAuthApplication, error) {
 	var result struct {
 		Items []integrationsdk.OAuthApplication `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("oauth-applications", workspace), nil, &result)
+	err := c.call(ctx, http.MethodGet, managementPath("oauth-applications", tenant), nil, &result)
 	return result.Items, err
 }
-func (c *remoteClient) UpsertOAuthApplication(ctx context.Context, workspace, key, actor string, input integrationsdk.OAuthApplicationInput) (integrationsdk.OAuthApplication, error) {
+func (c *remoteClient) UpsertOAuthApplication(ctx context.Context, tenant, key, actor string, input integrationsdk.OAuthApplicationInput) (integrationsdk.OAuthApplication, error) {
 	var result integrationsdk.OAuthApplication
-	err := c.call(ctx, http.MethodPut, managementPath("oauth-applications/"+url.PathEscape(key), workspace)+"&actor_id="+url.QueryEscape(actor), input, &result)
+	err := c.call(ctx, http.MethodPut, managementPath("oauth-applications/"+url.PathEscape(key), tenant)+"&actor_id="+url.QueryEscape(actor), input, &result)
 	return result, err
 }
 func oauthPath(suffix string, subject integrationsdk.ConnectionAccountSubject) string {

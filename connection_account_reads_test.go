@@ -36,7 +36,7 @@ func TestAccountReadContractBoundsAndSeparatesTrustedSubject(t *testing.T) {
 	b, _ := json.Marshal(r)
 	var fields map[string]any
 	_ = json.Unmarshal(b, &fields)
-	for _, key := range []string{"workspace_id", "user_id", "access", "scopes", "secrets", "config", "provider_key"} {
+	for _, key := range []string{"tenant_id", "user_id", "access", "scopes", "secrets", "config", "provider_key"} {
 		if _, ok := fields[key]; ok {
 			t.Fatal("model request contains owner authority", key)
 		}

@@ -45,10 +45,10 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 		}
 		if request.Method == http.MethodPost && request.URL.Path == "/integration/v1/api-key-authentication" {
 			var input struct {
-				Token       string `json:"token"`
-				WorkspaceID string `json:"workspace_id"`
+				Token    string `json:"token"`
+				TenantID string `json:"tenant_id"`
 			}
-			if err := json.NewDecoder(request.Body).Decode(&input); err != nil || input.WorkspaceID != "workspace-a" {
+			if err := json.NewDecoder(request.Body).Decode(&input); err != nil || input.TenantID != "tenant-a" {
 				t.Fatalf("API key authentication=%#v err=%v", input, err)
 			}
 			if input.Token == "invalid" {
@@ -65,7 +65,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 				t.Fatalf("unexpected API token %q", input.Token)
 			}
 			apiKeyAuthenticated = true
-			_ = json.NewEncoder(response).Encode(integrationsdk.APIKey{Key: "service", WorkspaceID: "workspace-a", ActorID: "service-a", RoleKey: "sales", Scopes: []string{"account.read"}, Status: "active"})
+			_ = json.NewEncoder(response).Encode(integrationsdk.APIKey{Key: "service", TenantID: "tenant-a", ActorID: "service-a", RoleKey: "sales", Scopes: []string{"account.read"}, Status: "active"})
 			return
 		}
 		if request.Method == http.MethodPost && request.URL.Path == "/integration/v1/deliveries" {
@@ -88,7 +88,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 			return
 		}
 		if request.Method == http.MethodGet && request.URL.Path == "/integration/v1/web-push/readiness" {
-			if request.URL.Query().Get("workspace_id") != "workspace-a" {
+			if request.URL.Query().Get("tenant_id") != "tenant-a" {
 				t.Fatalf("readiness query=%s", request.URL.RawQuery)
 			}
 			webPushCalls["readiness"] = true
@@ -96,7 +96,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 			return
 		}
 		if request.Method == http.MethodGet && request.URL.Path == "/integration/v1/web-push-subscriptions" {
-			if request.URL.Query().Get("workspace_id") != "workspace-a" || request.URL.Query().Get("user_id") != "user-a" {
+			if request.URL.Query().Get("tenant_id") != "tenant-a" || request.URL.Query().Get("user_id") != "user-a" {
 				t.Fatalf("list query=%s", request.URL.RawQuery)
 			}
 			webPushCalls["list"] = true
@@ -123,7 +123,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 			return
 		}
 		if request.Method == http.MethodPost && request.URL.Path == "/integration/v1/management/connections/primary/account" {
-			if request.URL.Query().Get("workspace_id") != "workspace-a" || request.URL.Query().Get("actor_id") != "admin" {
+			if request.URL.Query().Get("tenant_id") != "tenant-a" || request.URL.Query().Get("actor_id") != "admin" {
 				t.Fatalf("account registration query=%s", request.URL.RawQuery)
 			}
 			var input integrationsdk.ConnectionAccountRegistration
@@ -188,19 +188,19 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 		t.Fatalf("remote provider-run snapshot=%+v err=%v", snapshot, err)
 	}
 	apiKeys := binding.(integrationsdk.APIKeyAuthenticationBinding).APIKeyAuthentication()
-	if value, err := apiKeys.AuthenticateAPIKey(context.Background(), "itg_private", "workspace-a"); err != nil || value.ActorID != "service-a" || !apiKeyAuthenticated {
+	if value, err := apiKeys.AuthenticateAPIKey(context.Background(), "itg_private", "tenant-a"); err != nil || value.ActorID != "service-a" || !apiKeyAuthenticated {
 		t.Fatalf("remote API key authentication=%#v called=%t err=%v", value, apiKeyAuthenticated, err)
 	}
-	if _, err := apiKeys.AuthenticateAPIKey(context.Background(), "invalid", "workspace-a"); !errors.Is(err, integrationsdk.ErrAPIKeyInvalid) {
+	if _, err := apiKeys.AuthenticateAPIKey(context.Background(), "invalid", "tenant-a"); !errors.Is(err, integrationsdk.ErrAPIKeyInvalid) {
 		t.Fatalf("invalid remote API key error=%v", err)
 	}
-	if _, err := apiKeys.AuthenticateAPIKey(context.Background(), "unavailable", "workspace-a"); !errors.Is(err, integrationsdk.ErrAPIKeyAuthenticationUnavailable) {
+	if _, err := apiKeys.AuthenticateAPIKey(context.Background(), "unavailable", "tenant-a"); !errors.Is(err, integrationsdk.ErrAPIKeyAuthenticationUnavailable) {
 		t.Fatalf("unavailable remote API key error=%v", err)
 	}
-	if err := binding.Requirements().SynchronizeConnections(context.Background(), []integrationsdk.ConnectionRequirement{{Key: "primary", WorkspaceID: "workspace-a", ConnectorKey: "crm", ProviderKey: "probe", Config: json.RawMessage(`{}`)}}); err != nil {
+	if err := binding.Requirements().SynchronizeConnections(context.Background(), []integrationsdk.ConnectionRequirement{{Key: "primary", TenantID: "tenant-a", ConnectorKey: "crm", ProviderKey: "probe", Config: json.RawMessage(`{}`)}}); err != nil {
 		t.Fatal(err)
 	}
-	receipt, err := binding.Delivery().Accept(context.Background(), integrationsdk.DeliveryRequest{MessageID: "message-1", DeduplicationKey: "record:1:sync", WorkspaceID: "workspace-a", ConnectorKey: "crm", Operation: "upsert", Payload: json.RawMessage(`{"id":"1"}`)})
+	receipt, err := binding.Delivery().Accept(context.Background(), integrationsdk.DeliveryRequest{MessageID: "message-1", DeduplicationKey: "record:1:sync", TenantID: "tenant-a", ConnectorKey: "crm", Operation: "upsert", Payload: json.RawMessage(`{"id":"1"}`)})
 	if err != nil || receipt.InvocationID != "invocation-1" {
 		t.Fatalf("receipt=%#v err=%v", receipt, err)
 	}
@@ -212,21 +212,21 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 		t.Fatal("SaaS binding has no Web Push owner port")
 	}
 	webPush := webPushBinding.WebPushSubscriptions()
-	readiness, err := webPush.Readiness(context.Background(), "workspace-a")
+	readiness, err := webPush.Readiness(context.Background(), "tenant-a")
 	if err != nil || !readiness.Ready || readiness.PublicKey != "public-key" {
 		t.Fatalf("readiness=%#v err=%v", readiness, err)
 	}
-	items, err := webPush.List(context.Background(), "workspace-a", "user-a")
+	items, err := webPush.List(context.Background(), "tenant-a", "user-a")
 	if err != nil || len(items) != 1 || items[0].SubscriptionID != "pushsub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
 		t.Fatalf("items=%#v err=%v", items, err)
 	}
-	if _, err := webPush.Upsert(context.Background(), "workspace-a", "user-a", "browser-a", integrationsdk.WebPushSubscriptionInput{Endpoint: "https://push.example/a", P256DH: "key", Auth: "auth"}); err != nil {
+	if _, err := webPush.Upsert(context.Background(), "tenant-a", "user-a", "browser-a", integrationsdk.WebPushSubscriptionInput{Endpoint: "https://push.example/a", P256DH: "key", Auth: "auth"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webPush.Revoke(context.Background(), "workspace-a", "user-a", "pushsub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); err != nil {
+	if _, err := webPush.Revoke(context.Background(), "tenant-a", "user-a", "pushsub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); err != nil {
 		t.Fatal(err)
 	}
-	if cleaned, err := webPush.CleanupExpired(context.Background(), "workspace-a"); err != nil || cleaned != 2 {
+	if cleaned, err := webPush.CleanupExpired(context.Background(), "tenant-a"); err != nil || cleaned != 2 {
 		t.Fatalf("cleaned=%d err=%v", cleaned, err)
 	}
 	for _, call := range []string{"readiness", "list", "upsert", "revoke", "cleanup"} {
@@ -235,12 +235,12 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 		}
 	}
 	accountAdmin := binding.(integrationsdk.ConnectionAccountAdministrationBinding).ConnectionAccountAdministration()
-	registered, err := accountAdmin.RegisterConnectionAccount(context.Background(), "workspace-a", "primary", "admin", integrationsdk.ConnectionAccountRegistration{Scope: integrationsdk.ConnectionAccountScopePersonal, OwnerUserID: "user-a"})
+	registered, err := accountAdmin.RegisterConnectionAccount(context.Background(), "tenant-a", "primary", "admin", integrationsdk.ConnectionAccountRegistration{Scope: integrationsdk.ConnectionAccountScopePersonal, OwnerUserID: "user-a"})
 	if err != nil || registered.OwnerUserID != "user-a" {
 		t.Fatalf("registered=%#v err=%v", registered, err)
 	}
 	accounts := binding.(integrationsdk.ConnectionAccountsBinding).ConnectionAccounts()
-	subject := integrationsdk.ConnectionAccountSubject{WorkspaceID: "workspace-a", UserID: "user-a", Access: integrationsdk.ConnectionAccountAccess{Personal: true, Workspace: true}}
+	subject := integrationsdk.ConnectionAccountSubject{TenantID: "tenant-a", UserID: "user-a", Access: integrationsdk.ConnectionAccountAccess{Personal: true, Tenant: true}}
 	if listed, err := accounts.ListConnectionAccounts(context.Background(), subject); err != nil || len(listed) != 1 || listed[0].Key != "primary" {
 		t.Fatalf("accounts=%#v err=%v", listed, err)
 	}
@@ -256,7 +256,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 	if revoked, err := accounts.RevokeConnectionAccount(context.Background(), subject, "primary", "revision-1"); err != nil || revoked.Status != "revoked" {
 		t.Fatalf("revoked=%#v err=%v", revoked, err)
 	}
-	if _, err := accounts.GetConnectionAccount(context.Background(), integrationsdk.ConnectionAccountSubject{WorkspaceID: "workspace-a"}, "primary"); err == nil {
+	if _, err := accounts.GetConnectionAccount(context.Background(), integrationsdk.ConnectionAccountSubject{TenantID: "tenant-a"}, "primary"); err == nil {
 		t.Fatal("incomplete account subject was accepted")
 	}
 	for _, call := range []string{"register", "list", "get", "test", "retry", "revoke"} {
@@ -268,7 +268,7 @@ func TestRemoteBindingUsesStableRuntimeAndDeliveryIdentity(t *testing.T) {
 
 func assertConnectionAccountSubject(t *testing.T, request *http.Request) {
 	t.Helper()
-	if request.URL.Query().Get("workspace_id") != "workspace-a" || request.URL.Query().Get("user_id") != "user-a" || request.URL.Query().Get("allow_personal") != "true" || request.URL.Query().Get("allow_workspace") != "true" {
+	if request.URL.Query().Get("tenant_id") != "tenant-a" || request.URL.Query().Get("user_id") != "user-a" || request.URL.Query().Get("allow_personal") != "true" || request.URL.Query().Get("allow_tenant") != "true" {
 		t.Fatalf("connection account query=%s", request.URL.RawQuery)
 	}
 }

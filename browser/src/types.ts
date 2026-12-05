@@ -116,7 +116,7 @@ export interface IntegrationCatalog {
 
 export interface IntegrationWebhookSubscription {
   key: string
-  workspace_id?: string
+  tenant_id?: string
   name?: string
   connector_key: string
   connection_key: string
@@ -166,7 +166,7 @@ export interface IntegrationSecretInput {
 
 export interface IntegrationAPIKey {
   key: string
-  workspace_id?: string
+  tenant_id?: string
   name?: string
   token_prefix?: string
   actor_id: string
@@ -197,7 +197,7 @@ export interface IntegrationAPIKeyCredential {
 
 export interface IntegrationExternalIdentity {
   key: string
-  workspace_id?: string
+  tenant_id?: string
   provider: string
   external_subject: string
   external_subject_type?: string
@@ -319,8 +319,8 @@ export interface IntegrationEvent {
 }
 
 export interface IntegrationConnectionAccount {
- key: string; workspace_id?: string; connector_key: string; provider_key: string;
- name?: string; scope: 'personal' | 'workspace'; owner_user_id?: string;
+ key: string; tenant_id?: string; connector_key: string; provider_key: string;
+ name?: string; scope: 'personal' | 'tenant'; owner_user_id?: string;
  status: string; health_state?: 'healthy' | 'initializing' | 'delayed' | 'failing' | 'inactive' | 'not_applicable' | 'unknown'; created_at?: string; updated_at: string;
  readiness?: {available: boolean; state: string; available_operations?: string[]; granted_scopes?: string[]; credential_expires_at?: string; test?: {allowed: boolean; state: string; scope_alternatives?: string[][]}};
  background?: Array<{task_key: string; status: string; health_state?: 'healthy' | 'initializing' | 'delayed' | 'failing' | 'inactive' | 'not_applicable' | 'unknown'; progress?: {phase: string; unit?: string; completed_units: number; total_units?: number; initialization_complete: boolean}; attempt_count: number; due_at?: string; last_success_at?: string; last_error_code?: string; updated_at?: string}>;
@@ -329,22 +329,22 @@ export interface IntegrationConnectionAccount {
 export interface IntegrationConnectionAccountReadOperation { operation: string; contract_sha256: string }
 export interface IntegrationConnectionAccountReadRequest extends IntegrationConnectionAccountReadOperation { request_id: string; payload: unknown }
 export interface IntegrationConnectionAccountReadSource extends IntegrationConnectionAccountReadOperation {
- workspace_id: string; connection_key: string; connector_key: string; provider_key: string; account_updated_at: string;
+ tenant_id: string; connection_key: string; connector_key: string; provider_key: string; account_updated_at: string;
 }
 export interface IntegrationConnectionAccountReadAccess { source: IntegrationConnectionAccountReadSource; scope_alternatives: string[][] }
 export interface IntegrationConnectionAccountReadResult { source: IntegrationConnectionAccountReadSource; invocation_id: string; read_at: string; payload_available: boolean; payload?: unknown }
 export interface IntegrationOAuthApplication {
- key: string; workspace_id: string; connector_key: string; provider_key: string;
+ key: string; tenant_id: string; connector_key: string; provider_key: string;
  name: string; client_id: string; redirect_uri: string; scopes: string[];
  connection_config?: Record<string, unknown>; configured: boolean; enabled: boolean; updated_at: string;
 }
-export type IntegrationOAuthApplicationInput = Omit<IntegrationOAuthApplication, 'key' | 'workspace_id' | 'configured' | 'updated_at'> & {client_secret?: string; expected_updated_at?: string};
+export type IntegrationOAuthApplicationInput = Omit<IntegrationOAuthApplication, 'key' | 'tenant_id' | 'configured' | 'updated_at'> & {client_secret?: string; expected_updated_at?: string};
 export interface IntegrationOAuthAuthorizationOption {key: string; connector_key: string; provider_key: string; name: string; scopes: string[]}
-export interface IntegrationOAuthAuthorizationInput {application_key: string; name: string; scope: 'personal' | 'workspace'; scopes: string[]}
+export interface IntegrationOAuthAuthorizationInput {application_key: string; name: string; scope: 'personal' | 'tenant'; scopes: string[]}
 export interface IntegrationOAuthAuthorizationSession {
  session_id: string; status: 'pending' | 'exchanging' | 'connected' | 'rejected' | 'expired' | 'needs_reauthorization';
  failure_code?: string;
- application_key: string; scope: 'personal' | 'workspace'; requested_scopes: string[];
+ application_key: string; scope: 'personal' | 'tenant'; requested_scopes: string[];
  granted_scopes?: string[]; account?: IntegrationConnectionAccount; expires_at: string; authorization_url?: string;
 }
 export interface IntegrationOAuthAuthorizationCallback {state: string; code?: string; error?: string}

@@ -86,7 +86,7 @@ type Catalog interface {
 // connection; Module and SaaS implementations materialize it in owner state.
 type ConnectionRequirement struct {
 	Key          string          `json:"key"`
-	WorkspaceID  string          `json:"workspace_id"`
+	TenantID     string          `json:"tenant_id"`
 	ConnectorKey string          `json:"connector_key"`
 	ProviderKey  string          `json:"provider_key"`
 	Name         string          `json:"name,omitempty"`
@@ -95,7 +95,7 @@ type ConnectionRequirement struct {
 }
 
 func (r ConnectionRequirement) Validate() error {
-	for name, value := range map[string]string{"key": r.Key, "workspace_id": r.WorkspaceID, "connector_key": r.ConnectorKey, "provider_key": r.ProviderKey} {
+	for name, value := range map[string]string{"key": r.Key, "tenant_id": r.TenantID, "connector_key": r.ConnectorKey, "provider_key": r.ProviderKey} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration connection requirement %s is required", name)
 		}
@@ -115,7 +115,7 @@ type Requirements interface {
 // endpoint material is accepted on write and deliberately omitted on reads.
 type WebPushSubscription struct {
 	SubscriptionID string `json:"subscription_id"`
-	WorkspaceID    string `json:"workspace_id,omitempty"`
+	TenantID       string `json:"tenant_id,omitempty"`
 	UserID         string `json:"user_id"`
 	EndpointHash   string `json:"endpoint_hash"`
 	Status         string `json:"status"`
@@ -151,7 +151,7 @@ type WebPushSubscriptions interface {
 type DeliveryRequest struct {
 	MessageID        string          `json:"message_id"`
 	DeduplicationKey string          `json:"deduplication_key"`
-	WorkspaceID      string          `json:"workspace_id"`
+	TenantID         string          `json:"tenant_id"`
 	ConnectorKey     string          `json:"connector_key"`
 	ConnectionKey    string          `json:"connection_key,omitempty"`
 	Operation        string          `json:"operation"`
@@ -159,7 +159,7 @@ type DeliveryRequest struct {
 }
 
 func (r DeliveryRequest) Validate() error {
-	for name, value := range map[string]string{"message_id": r.MessageID, "deduplication_key": r.DeduplicationKey, "workspace_id": r.WorkspaceID, "connector_key": r.ConnectorKey, "operation": r.Operation} {
+	for name, value := range map[string]string{"message_id": r.MessageID, "deduplication_key": r.DeduplicationKey, "tenant_id": r.TenantID, "connector_key": r.ConnectorKey, "operation": r.Operation} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration delivery %s is required", name)
 		}

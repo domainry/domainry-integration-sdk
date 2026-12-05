@@ -193,8 +193,8 @@ func integrationHTTPRoutes() []HTTPRouteContract {
 		admin(ActionIntegrationEventsList, "GET /integration/events", "listEvents"),
 		admin(ActionIntegrationEventsGet, "GET /integration/events/{eventID}", "getEvent"),
 		admin(ActionIntegrationEventsReplay, "POST /integration/events/{eventID}/replay", "replayEvent"),
-		signed(ActionIntegrationWebhooksIngest, "POST /integration/webhooks/{workspaceID}/{connectorKey}/{connectionKey}"),
-		signed(ActionIntegrationRoutedWebhooksIngest, "POST /integration/routed-webhooks/{workspaceID}/{connectorKey}/{connectionKey}"),
+		signed(ActionIntegrationWebhooksIngest, "POST /integration/webhooks/{tenantID}/{connectorKey}/{connectionKey}"),
+		signed(ActionIntegrationRoutedWebhooksIngest, "POST /integration/routed-webhooks/{tenantID}/{connectorKey}/{connectionKey}"),
 	}
 }
 

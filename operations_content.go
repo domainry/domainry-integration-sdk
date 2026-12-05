@@ -58,12 +58,12 @@ func (r ProviderCallRequest) GuardedCallSHA256() string {
 		}{len(r.Content.Data), r.Content.SHA256, r.Content.ContentType}
 	}
 	raw, err := json.Marshal(struct {
-		RequestID, WorkspaceID, ActorID, RoleKey, ConnectorKey, ConnectionKey, Operation, MaskedDestination string
-		Source                                                                                              InvocationSource
-		Target                                                                                              *ProviderCallTarget
-		Payload                                                                                             json.RawMessage
-		Content                                                                                             any
-	}{r.RequestID, r.WorkspaceID, r.ActorID, r.RoleKey, r.ConnectorKey, r.ConnectionKey, r.Operation, r.MaskedDestination, r.Source, r.ExpectedConnection, r.Payload, content})
+		RequestID, TenantID, ActorID, RoleKey, ConnectorKey, ConnectionKey, Operation, MaskedDestination string
+		Source                                                                                           InvocationSource
+		Target                                                                                           *ProviderCallTarget
+		Payload                                                                                          json.RawMessage
+		Content                                                                                          any
+	}{r.RequestID, r.TenantID, r.ActorID, r.RoleKey, r.ConnectorKey, r.ConnectionKey, r.Operation, r.MaskedDestination, r.Source, r.ExpectedConnection, r.Payload, content})
 	if err != nil {
 		return ""
 	}
@@ -75,7 +75,7 @@ func (r ProviderCallRequest) GuardedCallSHA256() string {
 // configuration and secret references. The digest also detects a scope edit
 // made within the same UpdatedAt millisecond. It never includes secret values.
 func NewProviderCallTarget(c Connection, operation connector.OperationDescriptor) (*ProviderCallTarget, error) {
-	if c.WorkspaceID == "" || c.Key == "" || c.Status != "active" || c.ConnectorKey != operation.ConnectorKey || c.ProviderKey != operation.ProviderKey || operation.Mode != connector.ModeCall || operation.Validate() != nil {
+	if c.TenantID == "" || c.Key == "" || c.Status != "active" || c.ConnectorKey != operation.ConnectorKey || c.ProviderKey != operation.ProviderKey || operation.Mode != connector.ModeCall || operation.Validate() != nil {
 		return nil, fmt.Errorf("Integration provider target does not match the current connection")
 	}
 	config, refs := c.Config, c.SecretRefs
@@ -85,7 +85,7 @@ func NewProviderCallTarget(c Connection, operation connector.OperationDescriptor
 	if len(refs) == 0 {
 		refs = nil
 	}
-	raw, err := json.Marshal([]any{c.WorkspaceID, c.Key, c.ConnectorKey, c.ProviderKey, c.Status, c.UpdatedAt, config, refs})
+	raw, err := json.Marshal([]any{c.TenantID, c.Key, c.ConnectorKey, c.ProviderKey, c.Status, c.UpdatedAt, config, refs})
 	if err != nil {
 		return nil, fmt.Errorf("Integration provider target configuration is invalid")
 	}

@@ -32,8 +32,8 @@ type ProviderRegistry interface {
 }
 
 type SecretMaterialCipher interface {
-	EncryptSecretMaterial(ctx context.Context, workspaceID, secretKey, plaintext string) (string, error)
-	DecryptSecretMaterial(ctx context.Context, workspaceID, secretKey, ciphertext string) (string, error)
+	EncryptSecretMaterial(ctx context.Context, tenantID, secretKey, plaintext string) (string, error)
+	DecryptSecretMaterial(ctx context.Context, tenantID, secretKey, ciphertext string) (string, error)
 }
 
 type Host interface {

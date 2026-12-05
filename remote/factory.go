@@ -146,61 +146,61 @@ func (c *remoteClient) Query(ctx context.Context, messageID string) (integration
 	return receipt, nil
 }
 
-func (c *remoteClient) Readiness(ctx context.Context, workspaceID string) (integrationsdk.WebPushReadiness, error) {
+func (c *remoteClient) Readiness(ctx context.Context, tenantID string) (integrationsdk.WebPushReadiness, error) {
 	var value integrationsdk.WebPushReadiness
-	path := "/integration/v1/web-push/readiness?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+	path := "/integration/v1/web-push/readiness?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 	if err := c.call(ctx, http.MethodGet, path, nil, &value); err != nil {
 		return value, err
 	}
 	return value, nil
 }
 
-func (c *remoteClient) List(ctx context.Context, workspaceID, userID string) ([]integrationsdk.WebPushSubscription, error) {
+func (c *remoteClient) List(ctx context.Context, tenantID, userID string) ([]integrationsdk.WebPushSubscription, error) {
 	var response struct {
 		Items []integrationsdk.WebPushSubscription `json:"items"`
 	}
-	path := "/integration/v1/web-push-subscriptions?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
+	path := "/integration/v1/web-push-subscriptions?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
 	if err := c.call(ctx, http.MethodGet, path, nil, &response); err != nil {
 		return nil, err
 	}
 	return response.Items, nil
 }
 
-func (c *remoteClient) Upsert(ctx context.Context, workspaceID, userID, id string, input integrationsdk.WebPushSubscriptionInput) (integrationsdk.WebPushSubscription, error) {
+func (c *remoteClient) Upsert(ctx context.Context, tenantID, userID, id string, input integrationsdk.WebPushSubscriptionInput) (integrationsdk.WebPushSubscription, error) {
 	var value integrationsdk.WebPushSubscription
-	path := "/integration/v1/web-push-subscriptions/" + url.PathEscape(strings.TrimSpace(id)) + "?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
+	path := "/integration/v1/web-push-subscriptions/" + url.PathEscape(strings.TrimSpace(id)) + "?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
 	if err := c.call(ctx, http.MethodPut, path, input, &value); err != nil {
 		return value, err
 	}
 	return value, nil
 }
 
-func (c *remoteClient) Revoke(ctx context.Context, workspaceID, userID, id string) (integrationsdk.WebPushSubscription, error) {
+func (c *remoteClient) Revoke(ctx context.Context, tenantID, userID, id string) (integrationsdk.WebPushSubscription, error) {
 	var value integrationsdk.WebPushSubscription
-	path := "/integration/v1/web-push-subscriptions/" + url.PathEscape(strings.TrimSpace(id)) + "/revoke?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
+	path := "/integration/v1/web-push-subscriptions/" + url.PathEscape(strings.TrimSpace(id)) + "/revoke?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(userID))
 	if err := c.call(ctx, http.MethodPost, path, nil, &value); err != nil {
 		return value, err
 	}
 	return value, nil
 }
 
-func (c *remoteClient) CleanupExpired(ctx context.Context, workspaceID string) (int, error) {
+func (c *remoteClient) CleanupExpired(ctx context.Context, tenantID string) (int, error) {
 	var response struct {
 		Cleaned int `json:"cleaned"`
 	}
-	path := "/integration/v1/web-push-subscriptions/cleanup-expired?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+	path := "/integration/v1/web-push-subscriptions/cleanup-expired?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 	if err := c.call(ctx, http.MethodPost, path, nil, &response); err != nil {
 		return 0, err
 	}
 	return response.Cleaned, nil
 }
 
-func managementPath(resource, workspaceID string) string {
-	return "/integration/v1/management/" + resource + "?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+func managementPath(resource, tenantID string) string {
+	return "/integration/v1/management/" + resource + "?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 }
 
 func connectionAccountPath(resource string, subject integrationsdk.ConnectionAccountSubject) string {
-	return "/integration/v1/connection-accounts" + resource + "?workspace_id=" + url.QueryEscape(strings.TrimSpace(subject.WorkspaceID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(subject.UserID)) + "&allow_personal=" + fmt.Sprint(subject.Access.Personal) + "&allow_workspace=" + fmt.Sprint(subject.Access.Workspace)
+	return "/integration/v1/connection-accounts" + resource + "?tenant_id=" + url.QueryEscape(strings.TrimSpace(subject.TenantID)) + "&user_id=" + url.QueryEscape(strings.TrimSpace(subject.UserID)) + "&allow_personal=" + fmt.Sprint(subject.Access.Personal) + "&allow_tenant=" + fmt.Sprint(subject.Access.Tenant)
 }
 
 func (c *remoteClient) ListConnectionAccounts(ctx context.Context, subject integrationsdk.ConnectionAccountSubject) ([]integrationsdk.ConnectionAccount, error) {
@@ -254,18 +254,18 @@ func (c *remoteClient) RevokeConnectionAccount(ctx context.Context, subject inte
 	return value, err
 }
 
-func (c *remoteClient) RegisterConnectionAccount(ctx context.Context, workspaceID, key, actorID string, input integrationsdk.ConnectionAccountRegistration) (integrationsdk.ConnectionAccount, error) {
+func (c *remoteClient) RegisterConnectionAccount(ctx context.Context, tenantID, key, actorID string, input integrationsdk.ConnectionAccountRegistration) (integrationsdk.ConnectionAccount, error) {
 	var value integrationsdk.ConnectionAccount
-	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/account", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/account", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, input, &value)
 	return value, err
 }
 
-func (c *remoteClient) ListConnections(ctx context.Context, workspaceID string) ([]integrationsdk.Connection, error) {
+func (c *remoteClient) ListConnections(ctx context.Context, tenantID string) ([]integrationsdk.Connection, error) {
 	var response struct {
 		Items []integrationsdk.Connection `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("connections", workspaceID), nil, &response)
+	err := c.call(ctx, http.MethodGet, managementPath("connections", tenantID), nil, &response)
 	return response.Items, err
 }
 
@@ -275,63 +275,63 @@ func (c *remoteClient) ProviderRunSnapshot(ctx context.Context) (integrationsdk.
 	return value, err
 }
 
-func (c *remoteClient) GetConnection(ctx context.Context, workspaceID, key string) (integrationsdk.Connection, error) {
+func (c *remoteClient) GetConnection(ctx context.Context, tenantID, key string) (integrationsdk.Connection, error) {
 	var value integrationsdk.Connection
-	err := c.call(ctx, http.MethodGet, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), workspaceID), nil, &value)
+	err := c.call(ctx, http.MethodGet, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), tenantID), nil, &value)
 	return value, err
 }
-func (c *remoteClient) UpsertConnection(ctx context.Context, workspaceID, key, actorID string, input integrationsdk.ConnectionInput) (integrationsdk.Connection, error) {
+func (c *remoteClient) UpsertConnection(ctx context.Context, tenantID, key, actorID string, input integrationsdk.ConnectionInput) (integrationsdk.Connection, error) {
 	var value integrationsdk.Connection
-	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPut, path, input, &value)
 	return value, err
 }
-func (c *remoteClient) DeleteConnection(ctx context.Context, workspaceID, key string) error {
-	return c.call(ctx, http.MethodDelete, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), workspaceID), nil, nil)
+func (c *remoteClient) DeleteConnection(ctx context.Context, tenantID, key string) error {
+	return c.call(ctx, http.MethodDelete, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key)), tenantID), nil, nil)
 }
-func (c *remoteClient) SetConnectionStatus(ctx context.Context, workspaceID, key, status, actorID string) (integrationsdk.Connection, error) {
+func (c *remoteClient) SetConnectionStatus(ctx context.Context, tenantID, key, status, actorID string) (integrationsdk.Connection, error) {
 	var value integrationsdk.Connection
-	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/status", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/status", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, map[string]string{"status": status}, &value)
 	return value, err
 }
-func (c *remoteClient) TestConnection(ctx context.Context, workspaceID, key string, request integrationsdk.ConnectionTestRequest) (integrationsdk.ConnectionTestResult, error) {
+func (c *remoteClient) TestConnection(ctx context.Context, tenantID, key string, request integrationsdk.ConnectionTestRequest) (integrationsdk.ConnectionTestResult, error) {
 	var value integrationsdk.ConnectionTestResult
-	err := c.call(ctx, http.MethodPost, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/test", workspaceID), request, &value)
+	err := c.call(ctx, http.MethodPost, managementPath("connections/"+url.PathEscape(strings.TrimSpace(key))+"/test", tenantID), request, &value)
 	return value, err
 }
-func (c *remoteClient) ListSecrets(ctx context.Context, workspaceID string) ([]integrationsdk.Secret, error) {
+func (c *remoteClient) ListSecrets(ctx context.Context, tenantID string) ([]integrationsdk.Secret, error) {
 	var response struct {
 		Items []integrationsdk.Secret `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("secrets", workspaceID), nil, &response)
+	err := c.call(ctx, http.MethodGet, managementPath("secrets", tenantID), nil, &response)
 	return response.Items, err
 }
-func (c *remoteClient) UpsertSecret(ctx context.Context, workspaceID, key, actorID string, input integrationsdk.SecretInput) (integrationsdk.Secret, error) {
+func (c *remoteClient) UpsertSecret(ctx context.Context, tenantID, key, actorID string, input integrationsdk.SecretInput) (integrationsdk.Secret, error) {
 	var value integrationsdk.Secret
-	path := managementPath("secrets/"+url.PathEscape(strings.TrimSpace(key)), workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("secrets/"+url.PathEscape(strings.TrimSpace(key)), tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPut, path, input, &value)
 	return value, err
 }
-func (c *remoteClient) TransitionSecret(ctx context.Context, workspaceID, key, transition, actorID string) (integrationsdk.Secret, error) {
+func (c *remoteClient) TransitionSecret(ctx context.Context, tenantID, key, transition, actorID string) (integrationsdk.Secret, error) {
 	var value integrationsdk.Secret
-	path := managementPath("secrets/"+url.PathEscape(strings.TrimSpace(key))+"/transition", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("secrets/"+url.PathEscape(strings.TrimSpace(key))+"/transition", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, map[string]string{"transition": transition}, &value)
 	return value, err
 }
-func (c *remoteClient) ListAPIKeys(ctx context.Context, workspaceID string) ([]integrationsdk.APIKey, error) {
+func (c *remoteClient) ListAPIKeys(ctx context.Context, tenantID string) ([]integrationsdk.APIKey, error) {
 	var response struct {
 		Items []integrationsdk.APIKey `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("api-keys", workspaceID), nil, &response)
+	err := c.call(ctx, http.MethodGet, managementPath("api-keys", tenantID), nil, &response)
 	return response.Items, err
 }
-func (c *remoteClient) AuthenticateAPIKey(ctx context.Context, token, workspaceID string) (integrationsdk.APIKey, error) {
+func (c *remoteClient) AuthenticateAPIKey(ctx context.Context, token, tenantID string) (integrationsdk.APIKey, error) {
 	var value integrationsdk.APIKey
 	err := c.call(ctx, http.MethodPost, "/integration/v1/api-key-authentication", struct {
-		Token       string `json:"token"`
-		WorkspaceID string `json:"workspace_id"`
-	}{Token: token, WorkspaceID: workspaceID}, &value)
+		Token    string `json:"token"`
+		TenantID string `json:"tenant_id"`
+	}{Token: token, TenantID: tenantID}, &value)
 	if err != nil {
 		var responseErr *remoteResponseError
 		if errors.As(err, &responseErr) && responseErr.statusCode == http.StatusUnauthorized {
@@ -341,68 +341,68 @@ func (c *remoteClient) AuthenticateAPIKey(ctx context.Context, token, workspaceI
 	}
 	return value, err
 }
-func (c *remoteClient) CreateAPIKey(ctx context.Context, workspaceID, actorID string, input integrationsdk.APIKeyInput) (integrationsdk.APIKeyCredential, error) {
+func (c *remoteClient) CreateAPIKey(ctx context.Context, tenantID, actorID string, input integrationsdk.APIKeyInput) (integrationsdk.APIKeyCredential, error) {
 	var value integrationsdk.APIKeyCredential
-	path := managementPath("api-keys", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("api-keys", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, input, &value)
 	return value, err
 }
-func (c *remoteClient) DisableAPIKey(ctx context.Context, workspaceID, key, actorID string) (integrationsdk.APIKey, error) {
+func (c *remoteClient) DisableAPIKey(ctx context.Context, tenantID, key, actorID string) (integrationsdk.APIKey, error) {
 	var value integrationsdk.APIKey
-	path := managementPath("api-keys/"+url.PathEscape(strings.TrimSpace(key))+"/disable", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("api-keys/"+url.PathEscape(strings.TrimSpace(key))+"/disable", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }
-func (c *remoteClient) RotateAPIKey(ctx context.Context, workspaceID, key, actorID string) (integrationsdk.APIKeyCredential, error) {
+func (c *remoteClient) RotateAPIKey(ctx context.Context, tenantID, key, actorID string) (integrationsdk.APIKeyCredential, error) {
 	var value integrationsdk.APIKeyCredential
-	path := managementPath("api-keys/"+url.PathEscape(strings.TrimSpace(key))+"/rotate", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("api-keys/"+url.PathEscape(strings.TrimSpace(key))+"/rotate", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }
-func (c *remoteClient) ListExternalIdentities(ctx context.Context, workspaceID string) ([]integrationsdk.ExternalIdentity, error) {
+func (c *remoteClient) ListExternalIdentities(ctx context.Context, tenantID string) ([]integrationsdk.ExternalIdentity, error) {
 	var response struct {
 		Items []integrationsdk.ExternalIdentity `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("external-identities", workspaceID), nil, &response)
+	err := c.call(ctx, http.MethodGet, managementPath("external-identities", tenantID), nil, &response)
 	return response.Items, err
 }
-func (c *remoteClient) UpsertExternalIdentity(ctx context.Context, workspaceID, key, actorID string, input integrationsdk.ExternalIdentityInput) (integrationsdk.ExternalIdentity, error) {
+func (c *remoteClient) UpsertExternalIdentity(ctx context.Context, tenantID, key, actorID string, input integrationsdk.ExternalIdentityInput) (integrationsdk.ExternalIdentity, error) {
 	var value integrationsdk.ExternalIdentity
-	path := managementPath("external-identities/"+url.PathEscape(strings.TrimSpace(key)), workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("external-identities/"+url.PathEscape(strings.TrimSpace(key)), tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPut, path, input, &value)
 	return value, err
 }
-func (c *remoteClient) DisableExternalIdentity(ctx context.Context, workspaceID, key, actorID string) (integrationsdk.ExternalIdentity, error) {
+func (c *remoteClient) DisableExternalIdentity(ctx context.Context, tenantID, key, actorID string) (integrationsdk.ExternalIdentity, error) {
 	var value integrationsdk.ExternalIdentity
-	path := managementPath("external-identities/"+url.PathEscape(strings.TrimSpace(key))+"/disable", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("external-identities/"+url.PathEscape(strings.TrimSpace(key))+"/disable", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }
-func (c *remoteClient) ResolveExternalIdentity(ctx context.Context, workspaceID, provider, externalSubject string) (integrationsdk.ExternalIdentity, error) {
+func (c *remoteClient) ResolveExternalIdentity(ctx context.Context, tenantID, provider, externalSubject string) (integrationsdk.ExternalIdentity, error) {
 	var value integrationsdk.ExternalIdentity
-	path := managementPath("external-identities/resolve", workspaceID) + "&provider=" + url.QueryEscape(strings.TrimSpace(provider)) + "&external_subject=" + url.QueryEscape(strings.TrimSpace(externalSubject))
+	path := managementPath("external-identities/resolve", tenantID) + "&provider=" + url.QueryEscape(strings.TrimSpace(provider)) + "&external_subject=" + url.QueryEscape(strings.TrimSpace(externalSubject))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }
-func (c *remoteClient) ListWebhookSubscriptions(ctx context.Context, workspaceID string) ([]integrationsdk.WebhookSubscription, error) {
+func (c *remoteClient) ListWebhookSubscriptions(ctx context.Context, tenantID string) ([]integrationsdk.WebhookSubscription, error) {
 	var response struct {
 		Items []integrationsdk.WebhookSubscription `json:"items"`
 	}
-	err := c.call(ctx, http.MethodGet, managementPath("webhook-subscriptions", workspaceID), nil, &response)
+	err := c.call(ctx, http.MethodGet, managementPath("webhook-subscriptions", tenantID), nil, &response)
 	return response.Items, err
 }
-func (c *remoteClient) UpsertWebhookSubscription(ctx context.Context, workspaceID, key, actorID string, input integrationsdk.WebhookSubscriptionInput) (integrationsdk.WebhookSubscription, error) {
+func (c *remoteClient) UpsertWebhookSubscription(ctx context.Context, tenantID, key, actorID string, input integrationsdk.WebhookSubscriptionInput) (integrationsdk.WebhookSubscription, error) {
 	var value integrationsdk.WebhookSubscription
-	path := managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key)), workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key)), tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPut, path, input, &value)
 	return value, err
 }
-func (c *remoteClient) DeleteWebhookSubscription(ctx context.Context, workspaceID, key string) error {
-	return c.call(ctx, http.MethodDelete, managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key)), workspaceID), nil, nil)
+func (c *remoteClient) DeleteWebhookSubscription(ctx context.Context, tenantID, key string) error {
+	return c.call(ctx, http.MethodDelete, managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key)), tenantID), nil, nil)
 }
-func (c *remoteClient) DisableWebhookSubscription(ctx context.Context, workspaceID, key, actorID string) (integrationsdk.WebhookSubscription, error) {
+func (c *remoteClient) DisableWebhookSubscription(ctx context.Context, tenantID, key, actorID string) (integrationsdk.WebhookSubscription, error) {
 	var value integrationsdk.WebhookSubscription
-	path := managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key))+"/disable", workspaceID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
+	path := managementPath("webhook-subscriptions/"+url.PathEscape(strings.TrimSpace(key))+"/disable", tenantID) + "&actor_id=" + url.QueryEscape(strings.TrimSpace(actorID))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }
@@ -415,7 +415,7 @@ func (c *remoteClient) Call(ctx context.Context, request integrationsdk.Provider
 	err := c.call(ctx, http.MethodPost, "/integration/v1/operations/call", request, &result)
 	if err == nil && request.ExpectedConnection != nil {
 		v := result.Invocation
-		if v.InvocationID == "" || v.WorkspaceID != request.WorkspaceID || v.ConnectorKey != request.ConnectorKey || v.ConnectionKey != request.ConnectionKey || v.ProviderKey != request.ExpectedConnection.ProviderKey || v.Operation != request.Operation || v.Status != "succeeded" || v.Metadata["guarded_call_sha256"] != request.GuardedCallSHA256() {
+		if v.InvocationID == "" || v.TenantID != request.TenantID || v.ConnectorKey != request.ConnectorKey || v.ConnectionKey != request.ConnectionKey || v.ProviderKey != request.ExpectedConnection.ProviderKey || v.Operation != request.Operation || v.Status != "succeeded" || v.Metadata["guarded_call_sha256"] != request.GuardedCallSHA256() {
 			return integrationsdk.ProviderCallResult{}, fmt.Errorf("Integration guarded provider response invalid; query the original request")
 		}
 	}
@@ -427,7 +427,7 @@ func (c *remoteClient) ListInvocations(ctx context.Context, query integrationsdk
 		Items []integrationsdk.Invocation `json:"items"`
 	}
 	values := url.Values{}
-	values.Set("workspace_id", strings.TrimSpace(query.WorkspaceID))
+	values.Set("tenant_id", strings.TrimSpace(query.TenantID))
 	values.Set("connector_key", strings.TrimSpace(query.ConnectorKey))
 	values.Set("connection_key", strings.TrimSpace(query.ConnectionKey))
 	values.Set("operation", strings.TrimSpace(query.Operation))
@@ -440,9 +440,9 @@ func (c *remoteClient) ListInvocations(ctx context.Context, query integrationsdk
 	return response.Items, err
 }
 
-func (c *remoteClient) GetInvocation(ctx context.Context, workspaceID, id string) (integrationsdk.Invocation, error) {
+func (c *remoteClient) GetInvocation(ctx context.Context, tenantID, id string) (integrationsdk.Invocation, error) {
 	var value integrationsdk.Invocation
-	path := "/integration/v1/operations/invocations/" + url.PathEscape(strings.TrimSpace(id)) + "?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+	path := "/integration/v1/operations/invocations/" + url.PathEscape(strings.TrimSpace(id)) + "?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 	err := c.call(ctx, http.MethodGet, path, nil, &value)
 	return value, err
 }
@@ -470,7 +470,7 @@ func (c *remoteClient) ListEvents(ctx context.Context, query integrationsdk.Even
 		Items []integrationsdk.Event `json:"items"`
 	}
 	values := url.Values{}
-	values.Set("workspace_id", strings.TrimSpace(query.WorkspaceID))
+	values.Set("tenant_id", strings.TrimSpace(query.TenantID))
 	values.Set("provider", strings.TrimSpace(query.Provider))
 	values.Set("event_type", strings.TrimSpace(query.EventType))
 	values.Set("status", strings.TrimSpace(query.Status))
@@ -481,16 +481,16 @@ func (c *remoteClient) ListEvents(ctx context.Context, query integrationsdk.Even
 	return response.Items, err
 }
 
-func (c *remoteClient) GetEvent(ctx context.Context, workspaceID, id string) (integrationsdk.Event, error) {
+func (c *remoteClient) GetEvent(ctx context.Context, tenantID, id string) (integrationsdk.Event, error) {
 	var value integrationsdk.Event
-	path := "/integration/v1/inbound/events/" + url.PathEscape(strings.TrimSpace(id)) + "?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+	path := "/integration/v1/inbound/events/" + url.PathEscape(strings.TrimSpace(id)) + "?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 	err := c.call(ctx, http.MethodGet, path, nil, &value)
 	return value, err
 }
 
-func (c *remoteClient) ReplayEvent(ctx context.Context, workspaceID, id string) (integrationsdk.Event, error) {
+func (c *remoteClient) ReplayEvent(ctx context.Context, tenantID, id string) (integrationsdk.Event, error) {
 	var value integrationsdk.Event
-	path := "/integration/v1/inbound/events/" + url.PathEscape(strings.TrimSpace(id)) + "/replay?workspace_id=" + url.QueryEscape(strings.TrimSpace(workspaceID))
+	path := "/integration/v1/inbound/events/" + url.PathEscape(strings.TrimSpace(id)) + "/replay?tenant_id=" + url.QueryEscape(strings.TrimSpace(tenantID))
 	err := c.call(ctx, http.MethodPost, path, nil, &value)
 	return value, err
 }

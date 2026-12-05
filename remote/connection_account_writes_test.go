@@ -14,7 +14,7 @@ import (
 )
 
 func remoteWriteRequest() sdk.ConnectionAccountWriteRequest {
-	return sdk.ConnectionAccountWriteRequest{RequestID: "execution-1", ExpectedSource: sdk.ConnectionAccountWriteSource{WorkspaceID: "workspace", ConnectionKey: "account", ConnectorKey: "connector", ProviderKey: "provider", AccountUpdatedAt: "revision", Operation: "mail_send", ContractSHA256: strings.Repeat("a", 64)}, Payload: json.RawMessage(`{"message":{}}`)}
+	return sdk.ConnectionAccountWriteRequest{RequestID: "execution-1", ExpectedSource: sdk.ConnectionAccountWriteSource{TenantID: "tenant", ConnectionKey: "account", ConnectorKey: "connector", ProviderKey: "provider", AccountUpdatedAt: "revision", Operation: "mail_send", ContractSHA256: strings.Repeat("a", 64)}, Payload: json.RawMessage(`{"message":{}}`)}
 }
 
 func TestRemoteAccountWriteUsesExactHostRequestAndReadOnlyReceiptPath(t *testing.T) {
@@ -49,7 +49,7 @@ func TestRemoteAccountWriteUsesExactHostRequestAndReadOnlyReceiptPath(t *testing
 	client.Jar, _ = cookiejar.New(nil)
 	client.Jar.SetCookies(base, []*http.Cookie{{Name: "browser-session", Value: "private-cookie"}})
 	c := &remoteClient{base: base, client: client, token: "private-service", runtimeID: "runtime"}
-	subject := sdk.ConnectionAccountSubject{WorkspaceID: "workspace", UserID: "user", Access: sdk.ConnectionAccountAccess{Personal: true}}
+	subject := sdk.ConnectionAccountSubject{TenantID: "tenant", UserID: "user", Access: sdk.ConnectionAccountAccess{Personal: true}}
 	if _, err := c.AuthorizeConnectionAccountWrite(t.Context(), subject, "account", input.ExpectedSource.OperationContract()); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestRemoteAccountWriteRejectsRedirectOversizeLossAndMalformedResponses(t *t
 			defer server.Close()
 			base, _ := url.Parse(server.URL)
 			c := &remoteClient{base: base, client: server.Client(), token: "private", runtimeID: "runtime"}
-			_, err := c.WriteConnectionAccount(t.Context(), sdk.ConnectionAccountSubject{WorkspaceID: "workspace", UserID: "user", Access: sdk.ConnectionAccountAccess{Personal: true}}, "account", input)
+			_, err := c.WriteConnectionAccount(t.Context(), sdk.ConnectionAccountSubject{TenantID: "tenant", UserID: "user", Access: sdk.ConnectionAccountAccess{Personal: true}}, "account", input)
 			if err == nil || calls.Load() != 1 || strings.Contains(err.Error(), "PRIVATE-PROVIDER-CONTENT") {
 				t.Fatal("unsafe write recovery", err, calls.Load())
 			}

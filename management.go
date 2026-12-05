@@ -10,7 +10,7 @@ import (
 // referenced by stable keys and is never projected through this contract.
 type Connection struct {
 	Key          string            `json:"key"`
-	WorkspaceID  string            `json:"workspace_id,omitempty"`
+	TenantID     string            `json:"tenant_id,omitempty"`
 	ConnectorKey string            `json:"connector_key"`
 	ProviderKey  string            `json:"provider_key"`
 	Name         string            `json:"name,omitempty"`
@@ -33,7 +33,7 @@ type ConnectionInput struct {
 
 type Secret struct {
 	Key            string `json:"key"`
-	WorkspaceID    string `json:"workspace_id,omitempty"`
+	TenantID       string `json:"tenant_id,omitempty"`
 	Kind           string `json:"kind"`
 	Status         string `json:"status"`
 	Configured     bool   `json:"configured"`
@@ -61,7 +61,7 @@ type SecretInput struct {
 
 type APIKey struct {
 	Key         string   `json:"key"`
-	WorkspaceID string   `json:"workspace_id,omitempty"`
+	TenantID    string   `json:"tenant_id,omitempty"`
 	Name        string   `json:"name,omitempty"`
 	TokenPrefix string   `json:"token_prefix,omitempty"`
 	ActorID     string   `json:"actor_id"`
@@ -113,7 +113,7 @@ type APIKeyAuthenticationBinding interface {
 
 type ExternalIdentity struct {
 	Key                  string `json:"key"`
-	WorkspaceID          string `json:"workspace_id,omitempty"`
+	TenantID             string `json:"tenant_id,omitempty"`
 	Provider             string `json:"provider"`
 	ExternalSubject      string `json:"external_subject"`
 	ExternalSubjectType  string `json:"external_subject_type,omitempty"`
@@ -148,7 +148,7 @@ type ExternalIdentityInput struct {
 
 type WebhookSubscription struct {
 	Key           string   `json:"key"`
-	WorkspaceID   string   `json:"workspace_id,omitempty"`
+	TenantID      string   `json:"tenant_id,omitempty"`
 	Name          string   `json:"name,omitempty"`
 	ConnectorKey  string   `json:"connector_key"`
 	ConnectionKey string   `json:"connection_key"`

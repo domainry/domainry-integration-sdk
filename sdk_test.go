@@ -23,7 +23,7 @@ func TestDescriptorRequiresDeploymentNeutralOwnerCapabilities(t *testing.T) {
 }
 
 func TestDeliveryRequestRequiresStableHandoffIdentity(t *testing.T) {
-	valid := DeliveryRequest{MessageID: "message-1", DeduplicationKey: "record:1:sync", WorkspaceID: "workspace-1", ConnectorKey: "crm", Operation: "upsert", Payload: []byte(`{"id":"1"}`)}
+	valid := DeliveryRequest{MessageID: "message-1", DeduplicationKey: "record:1:sync", TenantID: "tenant-1", ConnectorKey: "crm", Operation: "upsert", Payload: []byte(`{"id":"1"}`)}
 	if err := valid.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestApplicationRefRequiresRuntimeIdentity(t *testing.T) {
 
 func TestEventMappingRequirementClosesRuntimeTriggerTargets(t *testing.T) {
 	valid := EventMappingRequirement{
-		Key: "contact-change", WorkspaceID: "workspace-a", Provider: "crm", TargetType: "action",
+		Key: "contact-change", TenantID: "tenant-a", Provider: "crm", TargetType: "action",
 		ObjectKey: "contact", ActionKey: "sync", RecordIDPath: "contact.id",
 		ActionInput: map[string]string{"name": "contact.name"},
 		EventFields: []EventFieldRequirement{{Path: "contact.id", Type: "text"}, {Path: "contact.name", Type: "text"}},
@@ -77,7 +77,7 @@ func TestEventMappingRequirementClosesRuntimeTriggerTargets(t *testing.T) {
 
 func TestAutomationEventMappingRequiresFiniteRuleAndDeclaredInput(t *testing.T) {
 	valid := EventMappingRequirement{
-		Key: "account-webhook", WorkspaceID: "workspace-a", Provider: "crm", EventType: "account.changed", TargetType: "automation",
+		Key: "account-webhook", TenantID: "tenant-a", Provider: "crm", EventType: "account.changed", TargetType: "automation",
 		AutomationRuleKey: "account.webhook", AutomationInput: map[string]string{"name": "account.name"},
 		EventFields: []EventFieldRequirement{{Path: "account.name", Type: "text"}}, Enabled: true,
 	}
@@ -98,7 +98,7 @@ func TestAutomationEventMappingRequiresFiniteRuleAndDeclaredInput(t *testing.T) 
 
 func TestAgentEventMappingRequiresFiniteIdentityAndDeclaredWakeReference(t *testing.T) {
 	valid := EventMappingRequirement{
-		Key: "ticket-escalated", WorkspaceID: "workspace-a", Provider: "support", TargetType: "agent_task",
+		Key: "ticket-escalated", TenantID: "tenant-a", Provider: "support", TargetType: "agent_task",
 		AgentID: "agent-support", ConversationID: "conversation-support", AgentTaskMode: "wake",
 		RelatedTaskIDPath: "ticket.agent_task_id", AgentInput: map[string]string{"goal": "ticket.title"},
 		ExternalIdentity: ExternalIdentityMappingRequirement{SubjectPath: "actor.id", OnUnmapped: "error"},

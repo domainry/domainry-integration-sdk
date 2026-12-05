@@ -85,7 +85,7 @@ export class IntegrationClient {
     return this.#dependencies.request<{accounts: IntegrationConnectionAccount[]; count: number}>('/integration/connection-accounts', {signal})
   }
   getConnectionAccount(key: string, signal?: AbortSignal) {required(key, 'key'); return this.#dependencies.request<IntegrationConnectionAccount>(integrationResourcePath('connection-accounts', key), {signal})}
-  registerConnectionAccount(key: string, body: {scope: 'personal' | 'workspace'; owner_user_id?: string}, options: IntegrationRequestOptions = {}) {return this.#command<IntegrationConnectionAccount>('connections',key,'account','POST',body,options)}
+  registerConnectionAccount(key: string, body: {scope: 'personal' | 'tenant'; owner_user_id?: string}, options: IntegrationRequestOptions = {}) {return this.#command<IntegrationConnectionAccount>('connections',key,'account','POST',body,options)}
   testConnectionAccount(key: string, options: IntegrationRequestOptions = {}) {return this.#command<{account: IntegrationConnectionAccount; operation: string; connected: boolean}>('connection-accounts',key,'test','POST',{},options)}
   retryConnectionAccountBackgroundTask(key: string, taskKey: string, expectedUpdatedAt: string, options: IntegrationRequestOptions = {}) {
     required(key, 'key'); required(taskKey, 'taskKey'); required(expectedUpdatedAt, 'expectedUpdatedAt')

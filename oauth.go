@@ -6,7 +6,7 @@ import "context"
 // are write-only and are stored with the host cipher, never returned to products.
 type OAuthApplication struct {
 	Key              string         `json:"key"`
-	WorkspaceID      string         `json:"workspace_id"`
+	TenantID         string         `json:"tenant_id"`
 	ConnectorKey     string         `json:"connector_key"`
 	ProviderKey      string         `json:"provider_key"`
 	Name             string         `json:"name"`

@@ -12,7 +12,7 @@ import (
 // Runtime only through owner queries. Runtime never persists this projection.
 type Invocation struct {
 	InvocationID        string         `json:"invocation_id"`
-	WorkspaceID         string         `json:"workspace_id,omitempty"`
+	TenantID            string         `json:"tenant_id,omitempty"`
 	ConnectorKey        string         `json:"connector_key"`
 	ProviderKey         string         `json:"provider_key,omitempty"`
 	ConnectionKey       string         `json:"connection_key,omitempty"`
@@ -32,7 +32,7 @@ type Invocation struct {
 }
 
 type InvocationQuery struct {
-	WorkspaceID   string `json:"workspace_id"`
+	TenantID      string `json:"tenant_id"`
 	ConnectorKey  string `json:"connector_key,omitempty"`
 	ConnectionKey string `json:"connection_key,omitempty"`
 	Operation     string `json:"operation,omitempty"`
@@ -45,7 +45,7 @@ type ProviderCallRequest struct {
 	// Source comes from the immutable host execution, never model/browser args.
 	Source             InvocationSource        `json:"source,omitempty"`
 	RequestID          string                  `json:"request_id"`
-	WorkspaceID        string                  `json:"workspace_id"`
+	TenantID           string                  `json:"tenant_id"`
 	ConnectorKey       string                  `json:"connector_key"`
 	ConnectionKey      string                  `json:"connection_key,omitempty"`
 	Operation          string                  `json:"operation"`
@@ -90,7 +90,7 @@ func (r ProviderCallRequest) Validate() error {
 	if err := r.Source.Validate(); err != nil {
 		return err
 	}
-	for name, value := range map[string]string{"request_id": r.RequestID, "workspace_id": r.WorkspaceID, "connector_key": r.ConnectorKey, "operation": r.Operation} {
+	for name, value := range map[string]string{"request_id": r.RequestID, "tenant_id": r.TenantID, "connector_key": r.ConnectorKey, "operation": r.Operation} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration provider call %s is required", name)
 		}
@@ -105,7 +105,7 @@ func (r ProviderCallRequest) Validate() error {
 		return fmt.Errorf("Integration sensitive provider call masked_destination is required")
 	}
 	if r.ExpectedConnection != nil {
-		if r.ExpectedConnection.Validate() != nil || r.PersistenceMode != ProviderCallPersistenceSensitive || !boundedAccountWriteValue(r.RequestID, 255) || !boundedAccountWriteValue(r.WorkspaceID, 255) || !boundedAccountWriteValue(r.ConnectorKey, 255) || !boundedAccountWriteValue(r.Operation, 128) || !boundedAccountWriteValue(r.ConnectionKey, 255) || !boundedAccountWriteValue(r.ActorID, 255) || !boundedAccountWriteValue(r.RoleKey, 255) || !boundedAccountWriteValue(r.MaskedDestination, 255) || r.Source.ExecutionID == "" || len(r.Payload) > MaximumProviderCallContentBytes {
+		if r.ExpectedConnection.Validate() != nil || r.PersistenceMode != ProviderCallPersistenceSensitive || !boundedAccountWriteValue(r.RequestID, 255) || !boundedAccountWriteValue(r.TenantID, 255) || !boundedAccountWriteValue(r.ConnectorKey, 255) || !boundedAccountWriteValue(r.Operation, 128) || !boundedAccountWriteValue(r.ConnectionKey, 255) || !boundedAccountWriteValue(r.ActorID, 255) || !boundedAccountWriteValue(r.RoleKey, 255) || !boundedAccountWriteValue(r.MaskedDestination, 255) || r.Source.ExecutionID == "" || len(r.Payload) > MaximumProviderCallContentBytes {
 			return fmt.Errorf("Integration guarded call requires a sensitive named connection, authenticated host source and bounded metadata")
 		}
 	}
@@ -127,7 +127,7 @@ type ProviderCallResult struct {
 
 type Event struct {
 	EventID       string                   `json:"event_id"`
-	WorkspaceID   string                   `json:"workspace_id,omitempty"`
+	TenantID      string                   `json:"tenant_id,omitempty"`
 	ConnectorKey  string                   `json:"connector_key,omitempty"`
 	ConnectionKey string                   `json:"connection_key,omitempty"`
 	Provider      string                   `json:"provider"`
@@ -145,18 +145,18 @@ type Event struct {
 }
 
 type EventQuery struct {
-	WorkspaceID string `json:"workspace_id"`
-	Provider    string `json:"provider,omitempty"`
-	EventType   string `json:"event_type,omitempty"`
-	Status      string `json:"status,omitempty"`
-	Limit       int    `json:"limit,omitempty"`
+	TenantID  string `json:"tenant_id"`
+	Provider  string `json:"provider,omitempty"`
+	EventType string `json:"event_type,omitempty"`
+	Status    string `json:"status,omitempty"`
+	Limit     int    `json:"limit,omitempty"`
 }
 
 // WebhookRequest is the deployment-neutral ingress envelope. Integration
 // resolves the connection and secret material before calling the Provider's
 // WebhookVerifier; Runtime never sees those credentials.
 type WebhookRequest struct {
-	WorkspaceID   string              `json:"workspace_id"`
+	TenantID      string              `json:"tenant_id"`
 	ConnectorKey  string              `json:"connector_key"`
 	ConnectionKey string              `json:"connection_key"`
 	Headers       map[string][]string `json:"headers,omitempty"`
@@ -166,7 +166,7 @@ type WebhookRequest struct {
 }
 
 func (r WebhookRequest) Validate() error {
-	for name, value := range map[string]string{"workspace_id": r.WorkspaceID, "connector_key": r.ConnectorKey, "connection_key": r.ConnectionKey} {
+	for name, value := range map[string]string{"tenant_id": r.TenantID, "connector_key": r.ConnectorKey, "connection_key": r.ConnectionKey} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration webhook %s is required", name)
 		}
@@ -184,7 +184,7 @@ type WebhookReceipt struct {
 }
 
 // RoutedWebhookReceipt is the bounded response for one deployment-level
-// provider notification. Target workspace and connection identities are never
+// provider notification. Target tenant and connection identities are never
 // returned to the untrusted caller.
 type RoutedWebhookReceipt struct {
 	ExternalID string `json:"external_id"`
@@ -215,13 +215,13 @@ type TriggerPrincipal struct {
 	// OwnerUserID is an Integration-owned record ownership hint resolved from
 	// the authenticated Connection account, never from Provider payload data.
 	// Runtime keeps system authorization while assigning created records to
-	// this current Workspace user.
+	// this current Tenant user.
 	OwnerUserID string `json:"owner_user_id,omitempty"`
 }
 
 type TriggerRequest struct {
 	EventID         string           `json:"event_id"`
-	WorkspaceID     string           `json:"workspace_id"`
+	TenantID        string           `json:"tenant_id"`
 	MappingKey      string           `json:"mapping_key"`
 	MappingRevision string           `json:"mapping_revision"`
 	IdempotencyKey  string           `json:"idempotency_key"`
@@ -260,7 +260,7 @@ type TriggerSink interface {
 
 type EventMappingRequirement struct {
 	Key               string                             `json:"key"`
-	WorkspaceID       string                             `json:"workspace_id"`
+	TenantID          string                             `json:"tenant_id"`
 	Provider          string                             `json:"provider"`
 	ConnectionKey     string                             `json:"connection_key,omitempty"`
 	EventType         string                             `json:"event_type,omitempty"`
@@ -305,7 +305,7 @@ type ExternalIdentityMappingRequirement struct {
 }
 
 func (r EventMappingRequirement) Validate() error {
-	for name, value := range map[string]string{"key": r.Key, "workspace_id": r.WorkspaceID, "provider": r.Provider, "target_type": r.TargetType} {
+	for name, value := range map[string]string{"key": r.Key, "tenant_id": r.TenantID, "provider": r.Provider, "target_type": r.TargetType} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration event mapping %s is required", name)
 		}
