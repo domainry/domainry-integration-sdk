@@ -3,8 +3,8 @@ module github.com/domainry/domainry-integration-sdk
 go 1.26.0
 
 require (
-	github.com/domainry/domainry-connector-sdk v0.1.27
-	github.com/domainry/domainry-foundation v0.2.39
+	github.com/domainry/domainry-connector-sdk v0.1.28
+	github.com/domainry/domainry-foundation v0.2.40
 	github.com/domainry/domainry-orm v0.1.36
 )
 
