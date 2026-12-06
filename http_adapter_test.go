@@ -30,6 +30,9 @@ func TestIntegrationHTTPAdapterContractIsCompleteAndSourceOwned(t *testing.T) {
 			}
 		} else {
 			browserRoutes++
+			if route.Action.Permission == nil || route.Action.Permission.Key != route.Action.Key {
+				t.Fatalf("browser route %q has no exact permission: %#v", pattern, route)
+			}
 			if route.BrowserClientPackage != "@domainry/integration-client" || strings.TrimSpace(route.BrowserClientMethod) == "" {
 				t.Fatalf("browser route %q has no Integration owner client: %#v", pattern, route)
 			}
