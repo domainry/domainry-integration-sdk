@@ -255,7 +255,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"integration.connection_accounts": "Connection accounts", "integration.oauth_applications": "OAuth applications",
 		"integration.oauth_authorizations": "OAuth authorizations", "integration.secrets": "Integration secrets",
 		"integration.api_keys": "API keys", "integration.external_identities": "External identities",
-		"integration.webhook_subscriptions": "Webhook subscriptions", "integration.web_push_subscriptions": "Web push subscriptions",
+		"integration.webhook_subscriptions": "Webhook subscriptions", "integration.web_push": "Web push readiness", "integration.web_push_subscriptions": "Web push subscriptions",
 		"integration.invocations": "Integration invocations", "integration.events": "Integration events",
 	}[resourceKey]
 	resourceChinese := map[string]string{
@@ -263,7 +263,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"integration.connection_accounts": "连接账号", "integration.oauth_applications": "OAuth 应用",
 		"integration.oauth_authorizations": "OAuth 授权", "integration.secrets": "集成密钥",
 		"integration.api_keys": "API 密钥", "integration.external_identities": "外部身份",
-		"integration.webhook_subscriptions": "Webhook 订阅", "integration.web_push_subscriptions": "Web Push 订阅",
+		"integration.webhook_subscriptions": "Webhook 订阅", "integration.web_push": "Web Push 就绪状态", "integration.web_push_subscriptions": "Web Push 订阅",
 		"integration.invocations": "集成调用", "integration.events": "集成事件",
 	}[resourceKey]
 	operationEnglish := map[string]string{
@@ -272,7 +272,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"test": "Test", "retry_background": "Retry background task", "revoke": "Revoke", "read_access": "Authorize read access",
 		"write": "Write authorized data", "options": "List options", "start": "Start", "complete": "Complete",
 		"rotate": "Rotate", "expire": "Expire", "create": "Create", "resolve": "Resolve", "cleanup_expired": "Clean up expired",
-		"replay": "Replay",
+		"replay": "Replay", "readiness": "View readiness",
 	}[operationKey]
 	operationChinese := map[string]string{
 		"read": "查看", "list": "查看列表", "get": "查看详情", "validate": "校验", "upsert": "新建或更新",
@@ -280,7 +280,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"test": "测试", "retry_background": "重试后台任务", "revoke": "撤销", "read_access": "授权读取",
 		"write": "写入已授权数据", "options": "查看可选项", "start": "开始", "complete": "完成",
 		"rotate": "轮换", "expire": "设为过期", "create": "创建", "resolve": "解析", "cleanup_expired": "清理过期项",
-		"replay": "重放",
+		"replay": "重放", "readiness": "查看就绪状态",
 	}[operationKey]
 	return actioncontract.PermissionLocalizedText{
 		"en":    {ModuleLabel: "Integrations", GroupLabel: groupEnglish, ResourceLabel: resourceEnglish, OperationLabel: operationEnglish, Label: resourceEnglish + " · " + operationEnglish, Description: "Provides access to " + resourceEnglish + " for the “" + operationEnglish + "” operation."},

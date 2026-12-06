@@ -3,6 +3,8 @@ package integrationsdk
 import (
 	"strings"
 	"testing"
+
+	actioncontract "github.com/domainry/domainry-foundation/action"
 )
 
 func TestIntegrationHTTPAdapterContractIsCompleteAndSourceOwned(t *testing.T) {
@@ -14,6 +16,9 @@ func TestIntegrationHTTPAdapterContractIsCompleteAndSourceOwned(t *testing.T) {
 	browserRoutes := 0
 	for _, route := range contract.Routes {
 		pattern := route.Pattern()
+		if _, err := actioncontract.NormalizeDefinition(route.Action); err != nil {
+			t.Fatalf("route %q has an invalid action: %v", pattern, err)
+		}
 		if seen[pattern] {
 			t.Fatalf("duplicate route %q", pattern)
 		}
