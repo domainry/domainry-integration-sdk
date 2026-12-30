@@ -272,6 +272,7 @@ type EventMappingRequirement struct {
 	ObjectKeyPath     string                             `json:"object_key_path,omitempty"`
 	RecordID          string                             `json:"record_id,omitempty"`
 	RecordIDPath      string                             `json:"record_id_path,omitempty"`
+	ResourceKind      string                             `json:"resource_kind,omitempty"`
 	ActionKey         string                             `json:"action_key,omitempty"`
 	ActionKeyPath     string                             `json:"action_key_path,omitempty"`
 	ActionInput       map[string]string                  `json:"action_input,omitempty"`
@@ -305,6 +306,9 @@ type ExternalIdentityMappingRequirement struct {
 }
 
 func (r EventMappingRequirement) Validate() error {
+	if r.ResourceKind != "" && (!resourceKind.MatchString(r.ResourceKind) || r.ConnectionKey == "" || r.ObjectKey == "" || r.RecordIDPath == "" || r.RecordID != "") {
+		return fmt.Errorf("invalid linked event target")
+	}
 	for name, value := range map[string]string{"key": r.Key, "tenant_id": r.TenantID, "provider": r.Provider, "target_type": r.TargetType} {
 		if strings.TrimSpace(value) == "" {
 			return fmt.Errorf("Integration event mapping %s is required", name)
