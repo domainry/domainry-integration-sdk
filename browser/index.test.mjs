@@ -92,6 +92,9 @@ test('publishes one owner-client method for every browser Integration route', as
   await client.listEvents()
   await client.getEvent('event/1')
   await client.replayEvent('event/1')
+  await client.inspectScenario('dev/1')
+  await client.changeScenario('dev/1', 'cmd', {action:'reset'})
+  await client.dispatchScenario('dev/1', 'evt')
 
   assert.deepEqual(calls.map(({ path, options }) => `${options?.method ?? 'GET'} ${path}`), [
     'GET /integration/catalog',
@@ -145,8 +148,11 @@ test('publishes one owner-client method for every browser Integration route', as
     'GET /integration/events',
     'GET /integration/events/event%2F1',
     'POST /integration/events/event%2F1/replay',
+    'GET /integration/development/dev%2F1',
+    'POST /integration/development/dev%2F1/change',
+    'POST /integration/development/dev%2F1/dispatch',
   ])
-  assert.equal(calls.length, 51)
+  assert.equal(calls.length, 54)
   assert.equal(calls.some((call) => call.path.startsWith('/operations/integrations')), false)
 	assert.equal(calls.some((call) => Object.hasOwn(call.options ?? {}, 'requestId')), false)
 })

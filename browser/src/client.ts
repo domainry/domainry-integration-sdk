@@ -212,6 +212,21 @@ export class IntegrationClient {
     return this.#dependencies.request<IntegrationEvent>(integrationResourcePath('events', eventID), { signal })
   }
 
+  inspectScenario<T = Record<string, unknown>>(key: string, signal?: AbortSignal) {
+    required(key, 'connectionKey')
+    return this.#dependencies.request<T>(integrationResourcePath('development', key), {signal})
+  }
+
+  changeScenario(key: string, commandID: string, command: Record<string, unknown>) {
+    required(commandID, 'commandID')
+    return this.#command<{applied: boolean}>('development', key, 'change', 'POST', {command_id: commandID, command}, {})
+  }
+
+  dispatchScenario(key: string, id: string) {
+    required(id, 'id')
+    return this.#command<{event_id: string; status: string}>('development', key, 'dispatch', 'POST', {id}, {})
+  }
+
   replayEvent(eventID: string) {
     required(eventID, 'eventID')
     return this.#dependencies.request<IntegrationEvent>(

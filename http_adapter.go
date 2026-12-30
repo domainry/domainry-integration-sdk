@@ -62,6 +62,9 @@ const (
 	ActionIntegrationWebPushSubscriptionsUpsert         = "integration.web_push_subscriptions.upsert"
 	ActionIntegrationWebPushSubscriptionsRevoke         = "integration.web_push_subscriptions.revoke"
 	ActionIntegrationWebPushSubscriptionsCleanupExpired = "integration.web_push_subscriptions.cleanup_expired"
+	ActionIntegrationDevelopmentGet                     = "integration.development.get"
+	ActionIntegrationDevelopmentUpsert                  = "integration.development.upsert"
+	ActionIntegrationDevelopmentReplay                  = "integration.development.replay"
 	ActionIntegrationInvocationsList                    = "integration.invocations.list"
 	ActionIntegrationInvocationsGet                     = "integration.invocations.get"
 	ActionIntegrationEventsList                         = "integration.events.list"
@@ -188,6 +191,9 @@ func integrationHTTPRoutes() []HTTPRouteContract {
 		user(ActionIntegrationWebPushSubscriptionsUpsert, "PUT /integration/web-push/subscriptions/{subscriptionID}", "upsertWebPushSubscription"),
 		user(ActionIntegrationWebPushSubscriptionsRevoke, "POST /integration/web-push/subscriptions/{subscriptionID}/revoke", "revokeWebPushSubscription"),
 		admin(ActionIntegrationWebPushSubscriptionsCleanupExpired, "POST /integration/web-push/subscriptions/cleanup-expired", "cleanupExpiredWebPushSubscriptions"),
+		admin(ActionIntegrationDevelopmentGet, "GET /integration/development/{connectionKey}", "inspectScenario"),
+		admin(ActionIntegrationDevelopmentUpsert, "POST /integration/development/{connectionKey}/change", "changeScenario"),
+		admin(ActionIntegrationDevelopmentReplay, "POST /integration/development/{connectionKey}/dispatch", "dispatchScenario"),
 		admin(ActionIntegrationInvocationsList, "GET /integration/invocations", "listInvocations"),
 		admin(ActionIntegrationInvocationsGet, "GET /integration/invocations/{invocationID}", "getInvocation"),
 		admin(ActionIntegrationEventsList, "GET /integration/events", "listEvents"),
@@ -256,7 +262,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"integration.oauth_authorizations": "OAuth authorizations", "integration.secrets": "Integration secrets",
 		"integration.api_keys": "API keys", "integration.external_identities": "External identities",
 		"integration.webhook_subscriptions": "Webhook subscriptions", "integration.web_push": "Web push readiness", "integration.web_push_subscriptions": "Web push subscriptions",
-		"integration.invocations": "Integration invocations", "integration.events": "Integration events",
+		"integration.development": "Development scenarios", "integration.invocations": "Integration invocations", "integration.events": "Integration events",
 	}[resourceKey]
 	resourceChinese := map[string]string{
 		"integration.catalog": "集成目录", "integration.connectors": "连接器", "integration.connections": "集成连接",
@@ -264,7 +270,7 @@ func integrationPermissionText(capabilityKey, resourceKey, operationKey string) 
 		"integration.oauth_authorizations": "OAuth 授权", "integration.secrets": "集成密钥",
 		"integration.api_keys": "API 密钥", "integration.external_identities": "外部身份",
 		"integration.webhook_subscriptions": "Webhook 订阅", "integration.web_push": "Web Push 就绪状态", "integration.web_push_subscriptions": "Web Push 订阅",
-		"integration.invocations": "集成调用", "integration.events": "集成事件",
+		"integration.development": "开发场景", "integration.invocations": "集成调用", "integration.events": "集成事件",
 	}[resourceKey]
 	operationEnglish := map[string]string{
 		"read": "View", "list": "List", "get": "View details", "validate": "Validate", "upsert": "Create or update",
@@ -296,7 +302,7 @@ func integrationHTTPCapability(key string) (string, string) {
 		return CapabilityIntegrationCredentials, "Integration credentials"
 	case strings.HasPrefix(key, "integration.webhook_subscriptions."), strings.HasPrefix(key, "integration.web_push."), strings.HasPrefix(key, "integration.web_push_subscriptions."), strings.HasPrefix(key, "integration.webhooks."), strings.HasPrefix(key, "integration.routed_webhooks."):
 		return CapabilityIntegrationSubscriptions, "Inbound and push subscriptions"
-	case strings.HasPrefix(key, "integration.invocations."), strings.HasPrefix(key, "integration.events."):
+	case strings.HasPrefix(key, "integration.development."), strings.HasPrefix(key, "integration.invocations."), strings.HasPrefix(key, "integration.events."):
 		return CapabilityIntegrationOperations, "Invocation and event operations"
 	default:
 		return CapabilityIntegrationConnections, "Connector connections"

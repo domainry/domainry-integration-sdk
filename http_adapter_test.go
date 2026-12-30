@@ -43,8 +43,8 @@ func TestIntegrationHTTPAdapterContractIsCompleteAndSourceOwned(t *testing.T) {
 			}
 		}
 	}
-	if browserRoutes != 51 {
-		t.Fatalf("expected 51 browser-owned routes, got %d", browserRoutes)
+	if browserRoutes != 54 {
+		t.Fatalf("expected 54 browser-owned routes, got %d", browserRoutes)
 	}
 }
 
